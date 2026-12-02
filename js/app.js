@@ -177,9 +177,7 @@
       $('aiWork').hidden = false;
       $('aiHero').hidden = true;
       $('aiDrop').hidden = true;
-      $('aiResult').hidden = true;
-      $('aiStatus').hidden = true;
-      $('aiConvert').disabled = false;
+      document.dispatchEvent(new CustomEvent('crush:photo', { detail: { target: 'ai' } }));
       requestAnimationFrame(function () { $('aiWork').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     } else {
       startCut(loaded, file);
@@ -241,91 +239,10 @@
     buildChips($('aiRatioChips'), RATIO_LIST, opts.aiRatio, function (k) { opts.aiRatio = k; saveOpts(); });
   }
 
-  var aiTimer = 0;
-  function aiStatus(msg) {
-    var box = $('aiStatus');
-    box.hidden = false;
-    $('aiStatusText').textContent = msg;
-  }
-  function aiStatusStop() {
-    clearInterval(aiTimer);
-    $('aiStatus').hidden = true;
-  }
-
-  $('aiConvert').addEventListener('click', async function () {
-    if (state.ai.busy || !state.ai.img) return;
-    if (!Gemini.getKey()) {
-      toast('먼저 제미나이 API 키를 저장해 주세요.', 'error');
-      openSettings();
-      return;
-    }
-    state.ai.busy = true;
-    var btn = $('aiConvert');
-    btn.disabled = true;
-    $('aiResult').hidden = true;
-    var started = Date.now();
-    aiStatus('제미나이에 사진을 보내고 있어요…');
-    aiTimer = setInterval(function () {
-      var s = Math.round((Date.now() - started) / 1000);
-      var txt = $('aiStatusText').textContent.replace(/\s*\(\d+초\)$/, '');
-      $('aiStatusText').textContent = txt + ' (' + s + '초)';
-    }, 1000);
-
-    try {
-      var out = await Gemini.generate({
-        img: state.ai.img,
-        tone: opts.aiTone,
-        hanger: opts.aiHanger,
-        ratio: opts.aiRatio,
-        onStatus: function (m) { aiStatus(m); }
-      });
-      state.ai.result = { blob: out.blob, url: out.url, model: out.model };
-      var img = $('aiResultImg');
-      img.onload = function () { $('aiResultBadge').textContent = 'AI 생성 · ' + out.model.replace('gemini-', ''); };
-      img.src = out.url;
-      $('aiResult').hidden = false;
-      aiStatusStop();
-      toast('변환 완료! 비교해 보세요.', 'ok');
-      $('aiResult').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } catch (err) {
-      aiStatusStop();
-      var msg = err.message || '변환에 실패했어요.';
-      toast(msg, 'error', 4200);
-      if (err.code === 'NO_KEY' || err.code === 'AUTH') openSettings();
-    } finally {
-      state.ai.busy = false;
-      btn.disabled = false;
-      clearInterval(aiTimer);
-    }
-  });
-
   $('aiChange').addEventListener('click', function () { pickFile('ai'); });
   $('aiDrop').addEventListener('click', function () { pickFile('ai'); });
   $('aiDrop').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickFile('ai'); }
-  });
-
-  $('aiSave').addEventListener('click', async function () {
-    if (!state.ai.result) return;
-    var fmt = getFormat();
-    var blob = state.ai.result.blob;
-    if (fmt === 'image/jpeg') {
-      try { blob = await pngBlobToJpeg(blob); } catch (e) { toast(e.message, 'error'); return; }
-    }
-    saveBlob(blob, 'CRUSH_hanger_' + stamp() + '.' + extFor(fmt));
-  });
-  $('aiShare').addEventListener('click', async function () {
-    if (!state.ai.result) return;
-    var fmt = getFormat();
-    var blob = state.ai.result.blob;
-    if (fmt === 'image/jpeg') {
-      try { blob = await pngBlobToJpeg(blob); } catch (e) { blob = state.ai.result.blob; fmt = 'image/png'; }
-    }
-    shareBlob(blob, 'CRUSH_hanger_' + stamp() + '.' + extFor(fmt));
-  });
-  $('aiCompare').addEventListener('click', function () {
-    if (!state.ai.result || !state.ai.url) return;
-    openCompare(state.ai.url, state.ai.result.url);
   });
 
   /* ───────── 탭 2 · 실물 누끼 ───────── */
@@ -819,5 +736,7 @@
   $('cutShadow').checked = opts.cutShadow !== false;
   setCutLayer(opts.cutLayer);
   window.__CRUSH_HANGER__ = state; // 검증용
+  window.__openCrushCompare = openCompare;
+  window.__openCrushSettings = openSettings;
   void state.tab;
 })();

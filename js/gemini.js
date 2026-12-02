@@ -269,12 +269,12 @@
 
   function mapMessage(status, detail) {
     var d = String(detail || '');
-    if (status === 429) return '제미나이 사용량 한도를 넘었어요. 잠시 뒤에 다시 시도하거나 다른 키를 써 주세요.';
+    if (status === 429) return '이미지 생성은 Google AI 스튜디오에서 유료 결제(Tier 1)를 연결한 프로젝트의 API 키가 필요해요. 무료 등급은 이미지 모델 한도가 0이라 첫 요청부터 429가 납니다.';
     if (status === 503 || status === 500) return '제미나이 서버가 잠시 혼잡해요. 1~2분 뒤 다시 시도해 주세요.';
     if (status === 400 && /safety|blocked/i.test(d)) return '사진이 안전 필터에 걸렸어요. 다른 사진으로 시도해 주세요.';
     if (status === 400) return '요청을 처리하지 못했어요. 사진을 바꿔 다시 시도해 주세요. (' + d.slice(0, 100) + ')';
     if (status === 404) return '지금 사용할 수 있는 이미지 모델이 없어요. 설정에서 모델을 바꿔 보세요.';
-    if (status === 403) return '이 키로는 이미지 생성 권한이 없어요. 구글 AI 스튜디오에서 새 키를 만들어 주세요.';
+    if (status === 403) return '이 키로는 이미지 생성 권한이 없어요. 유료 결제(Tier 1) 프로젝트의 키인지 확인해 주세요.';
     return d ? d.slice(0, 160) : '';
   }
 })();

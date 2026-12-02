@@ -36,7 +36,7 @@
 
 <nav class="tabs" role="tablist" aria-label="모드 선택">
   <button class="tab is-active" role="tab" data-tab="ai" aria-selected="true" aria-controls="panel-ai" id="tab-ai">
-    <span class="tab-ico">✨</span> AI 스튜디오
+    <span class="tab-ico">✨</span> AI 착샷
   </button>
   <button class="tab" role="tab" data-tab="cut" aria-selected="false" aria-controls="panel-cut" id="tab-cut">
     <span class="tab-ico">✂️</span> 실물 누끼
@@ -49,8 +49,8 @@
   <!-- ══════════ 탭 1 · AI 스튜디오 ══════════ -->
   <section class="panel is-active" id="panel-ai" role="tabpanel" aria-labelledby="tab-ai">
     <div class="hero" id="aiHero">
-      <h1>사진 한 장이면,<br>거래처에 보낼 행거샷.</h1>
-      <p>매장에서 찍은 옷 사진을 <b>깔끔한 배경 + 원목 옷걸이</b> 스튜디오 컷으로 바꿔 드려요. 옷의 색과 패턴은 그대로 두고 배경과 걸이만 정리합니다.</p>
+      <h1>사진 한 장이면,<br>쇼핑몰 착샷 4종 세트.</h1>
+      <p>매장에서 찍은 옷 사진을 <b>원목 행거샷 · 스튜디오 코디컷 · 카페 야외컷 · 디테일 클로즈업</b>으로 만들어요. 옷의 색·패턴·지퍼·단추는 그대로 두고 배경과 모델만 바꿉니다.</p>
     </div>
 
     <div class="drop" id="aiDrop" tabindex="0" role="button" aria-label="옷 사진 올리기">
@@ -75,11 +75,33 @@
         <img id="aiPreview" alt="올린 사진 미리보기">
       </div>
 
+      <div class="face-card" id="faceCard">
+        <div class="face-head">
+          <span class="face-title">내 고정 모델 얼굴</span>
+          <span class="face-badge" id="faceBadge">미등록</span>
+        </div>
+        <p class="fine face-note">착용 컷에 쓸 얼굴을 한 번 등록하면 계속 같은 얼굴로 만들어요. 사진은 <b>이 기기 브라우저에만</b> 저장되고 공개 주소나 서버로 올라가지 않아요.</p>
+        <div class="face-body">
+          <div class="face-ava" id="faceAva" aria-hidden="true">👤</div>
+          <div class="face-actions">
+            <button class="btn small" id="facePick" type="button">얼굴 등록</button>
+            <button class="btn small ghost" id="faceRemove" type="button" hidden>해제</button>
+          </div>
+        </div>
+        <input type="file" id="faceInput" accept="image/*" class="sr-input" tabindex="-1" aria-hidden="true">
+      </div>
+
       <div class="opt">
-        <div class="opt-head"><span>배경 톤</span></div>
+        <div class="opt-head"><span>어떤 컷을 만들까요?</span></div>
+        <div class="style-grid" id="shootStyles" role="radiogroup" aria-label="생성 스타일"></div>
+      </div>
+      <p class="style-hint" id="shootStyleHint"></p>
+
+      <div class="opt" id="aiHangerOpts" hidden>
+        <div class="opt-head"><span>행거샷 배경 톤</span></div>
         <div class="chips" id="aiToneChips" role="radiogroup" aria-label="배경 톤"></div>
       </div>
-      <div class="opt">
+      <div class="opt" id="aiHangerOpts2" hidden>
         <div class="opt-head"><span>옷걸이</span></div>
         <div class="chips" id="aiHangerChips" role="radiogroup" aria-label="옷걸이 종류"></div>
       </div>
@@ -88,29 +110,32 @@
         <div class="chips" id="aiRatioChips" role="radiogroup" aria-label="사진 비율"></div>
       </div>
 
-      <button class="btn primary big" id="aiConvert">
-        <span class="btn-label">✨ 행거샷으로 변환</span>
+      <button class="btn primary big" id="shootGenerate">
+        <span class="btn-label">✨ <span id="shootGenerateLabel">원목 행거샷 만들기</span></span>
+      </button>
+      <button class="btn ghost big batch-btn" id="shootBatch" type="button">
+        <span class="btn-label">🧺 4종 세트 한 번에 만들기</span>
       </button>
       <div class="status" id="aiStatus" hidden>
         <span class="spinner" aria-hidden="true"></span>
-        <span id="aiStatusText">변환하고 있어요…</span>
+        <span id="aiStatusText">만들고 있어요…</span>
       </div>
 
-      <div class="result" id="aiResult" hidden>
-        <div class="stage stage-ai result-stage">
-          <img id="aiResultImg" alt="변환된 행거샷">
-          <span class="stage-badge" id="aiResultBadge">AI 생성</span>
+      <div class="gallery-block" id="shootResult" hidden>
+        <div class="gallery-head">
+          <strong>결과 갤러리</strong>
+          <span id="shootResultMeta"></span>
         </div>
-        <div class="action-row">
-          <button class="btn ghost" id="aiCompare">원본과 비교</button>
-          <button class="btn" id="aiSave">저장</button>
-          <button class="btn primary" id="aiShare">공유</button>
+        <div class="gallery" id="shootGallery"></div>
+        <div class="action-row two">
+          <button class="btn ghost" id="shootSaveAll" type="button">전체 저장</button>
+          <button class="btn" id="shootShareAll" type="button">전체 공유</button>
         </div>
-        <p class="fine" id="aiResultNote">마음에 안 들면 다시 변환해 보세요. AI가 그리는 방식이라 결과가 조금씩 달라요.</p>
+        <p class="fine">사진을 누르면 원본과 비교해 볼 수 있어요. AI가 그리는 방식이라 결과가 조금씩 달라요.</p>
       </div>
     </div>
 
-    <p class="fine foot-note">사진은 변환할 때만 제미나이로 전송되고, 앱에는 저장되지 않아요.</p>
+    <p class="fine foot-note">사진은 만들 때만 제미나이로 전송되고, 앱에는 저장되지 않아요. 등록한 얼굴도 이 기기 안에만 있어요.</p>
   </section>
 
   <!-- ══════════ 탭 2 · 실물 누끼 ══════════ -->
@@ -271,7 +296,7 @@
 
     <div class="set-block">
       <h3>제미나이 API 키</h3>
-      <p class="fine">AI 스튜디오 변환에 필요해요. 구글 AI 스튜디오에서 무료로 발급받을 수 있어요. 키는 이 기기에만 저장돼요.</p>
+      <p class="fine">AI 착샷·상세컷 생성에 필요해요. 이미지 생성 모델은 무료 등급에서 쓸 수 없어서, <b>구글 AI 스튜디오에서 결제를 연결한(Tier 1) 프로젝트</b>의 키가 필요해요. 키는 이 기기에만 저장됩니다.</p>
       <div class="field">
         <input id="geminiKeyInput" type="password" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="AIza… 또는 AQ.…">
         <button class="text-btn" id="geminiKeyToggle" type="button">보기</button>
@@ -328,7 +353,7 @@
 
     <div class="set-block">
       <h3>앱 정보</h3>
-      <p class="fine">CRUSH 행거 스튜디오 · 버전 1.0.0<br>아이폰은 사파리 공유 → <b>홈 화면에 추가</b>, 안드로이드는 크롬 메뉴 → <b>앱 설치</b>로 홈 화면에 놓고 쓰세요.</p>
+      <p class="fine">CRUSH 행거 스튜디오 · 버전 1.1.0<br>아이폰은 사파리 공유 → <b>홈 화면에 추가</b>, 안드로이드는 크롬 메뉴 → <b>앱 설치</b>로 홈 화면에 놓고 쓰세요.</p>
       <button class="text-btn" id="clearCacheBtn">캐시 비우고 새로고침</button>
     </div>
   </div>
@@ -343,5 +368,6 @@
 <script src="js/gemini.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/app.js"></script>
+<script src="js/shoot.js"></script>
 </body>
 </html>

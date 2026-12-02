@@ -249,6 +249,73 @@ main{position:relative;z-index:1;padding:0 14px calc(30px + var(--safe-b));max-w
 .result{display:flex;flex-direction:column;gap:12px;animation:rise .3s ease both}
 .result-stage img{max-height:50vh}
 
+/* ── 고정 모델 얼굴 ── */
+.face-card{
+  display:flex;flex-direction:column;gap:10px;
+  padding:14px;border-radius:18px;background:#fff;border:1px solid var(--line);
+  box-shadow:var(--shadow-s);
+}
+.face-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.face-title{font-size:13px;font-weight:800;letter-spacing:-.01em}
+.face-badge{
+  font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:3px 9px;border-radius:999px;
+  background:var(--bg-deep);color:var(--mute);border:1px solid var(--line);
+}
+.face-badge.ok{background:#eaf3ed;color:var(--ok);border-color:#cfe3d7}
+.face-note{margin:0}
+.face-note b{color:var(--wood);font-weight:800}
+.face-body{display:flex;align-items:center;gap:12px}
+.face-ava{
+  width:56px;height:56px;flex:0 0 auto;border-radius:16px;
+  display:grid;place-items:center;font-size:24px;
+  background:var(--bg-deep);border:1px solid var(--line);overflow:hidden;
+}
+.face-ava.has-face{border-color:var(--wood)}
+.face-ava img{width:100%;height:100%;object-fit:cover;display:block}
+.face-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sr-input{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0;opacity:0;
+}
+
+/* ── 스타일 선택 카드 ── */
+.style-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.style-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
+  padding:12px 12px 13px;border-radius:16px;background:#fff;
+  border:1.5px solid var(--line);min-height:92px;
+  transition:.16s ease;
+}
+.style-card:active{transform:scale(.985)}
+.style-emoji{font-size:18px;line-height:1.2;margin-bottom:2px;filter:grayscale(.15)}
+.style-name{font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.style-desc{font-size:11px;line-height:1.4;color:var(--mute);word-break:keep-all}
+.style-card.is-active{background:var(--ink);border-color:var(--ink)}
+.style-card.is-active .style-name{color:#fff}
+.style-card.is-active .style-desc{color:rgba(255,255,255,.72)}
+.style-card.is-active .style-emoji{filter:none}
+.style-hint{margin:-2px 2px 0;font-size:11.5px;line-height:1.5;color:var(--mute)}
+.batch-btn{border-style:dashed;background:rgba(255,255,255,.5)}
+
+/* ── 결과 갤러리 ── */
+.gallery-block{display:flex;flex-direction:column;gap:10px;animation:rise .3s ease both}
+.gallery-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.gallery-head strong{font-size:13px;font-weight:800}
+.gallery-head span{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g-card{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-s)}
+.g-img{display:block;position:relative;padding:0;width:100%;aspect-ratio:3/4;background:var(--bg-deep);overflow:hidden}
+.g-img img{width:100%;height:100%;object-fit:cover;display:block}
+.g-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 8px}
+.g-tag{font-size:10.5px;font-weight:800;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-btns{display:flex;gap:4px;flex:0 0 auto}
+.g-btn{
+  height:28px;padding:0 9px;border-radius:9px;background:var(--bg-deep);
+  font-size:11px;font-weight:800;color:var(--ink-2);border:1px solid var(--line);
+}
+.g-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.action-row.two{grid-template-columns:1fr 1fr}
+
 .status{
   display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;
   background:#fff;border:1px solid var(--line);font-size:12.5px;color:var(--ink-2);
@@ -387,6 +454,9 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .panel.is-active .work .edit-bar,
   .panel.is-active .work > .btn,
   .panel.is-active .work .status,
+  .panel.is-active .work .face-card,
+  .panel.is-active .work .style-hint,
+  .panel.is-active .work .gallery-block,
   .panel.is-active .work .action-row,
   .panel.is-active .work .fine,
   .panel.is-active .work .result{grid-column:2;grid-row:auto}
