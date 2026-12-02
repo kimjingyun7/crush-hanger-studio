@@ -292,7 +292,7 @@ main{position:relative;z-index:1;padding:0 14px calc(30px + var(--safe-b));max-w
 .style-desc{font-size:11px;line-height:1.4;color:var(--mute);word-break:keep-all}
 .style-card.is-active{background:var(--ink);border-color:var(--ink)}
 .style-card.is-active .style-name{color:#fff}
-.style-card.is-active .style-desc{color:rgba(255,255,255,.72)}
+.style-card.is-active .style-desc{color:rgba(255,255,255,.86)}
 .style-card.is-active .style-emoji{filter:none}
 .style-hint{margin:-2px 2px 0;font-size:11.5px;line-height:1.5;color:var(--mute)}
 .batch-btn{border-style:dashed;background:rgba(255,255,255,.5)}

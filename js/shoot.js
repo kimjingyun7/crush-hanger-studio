@@ -523,6 +523,10 @@
     var st = STYLES.filter(function (s) { return s.k === k; })[0];
     return st ? st.label : k;
   }
+  function styleShort(k) {
+    var st = STYLES.filter(function (s) { return s.k === k; })[0];
+    return st ? st.short : k;
+  }
 
   /* ───────── UI ───────── */
   var state = {
@@ -656,7 +660,7 @@
         '<button class="g-img" type="button" aria-label="' + styleLabel(r.style) + ' 크게 보기">' +
         '<img src="' + r.url + '" alt="' + styleLabel(r.style) + '"></button>' +
         '<div class="g-foot">' +
-        '<span class="g-tag">' + styleLabel(r.style) + '</span>' +
+        '<span class="g-tag">' + styleShort(r.style) + '</span>' +
         '<span class="g-btns">' +
         '<button type="button" class="g-btn" data-act="save" data-i="' + i + '" aria-label="' + styleLabel(r.style) + ' 저장">저장</button>' +
         '<button type="button" class="g-btn primary" data-act="share" data-i="' + i + '" aria-label="' + styleLabel(r.style) + ' 공유">공유</button>' +
