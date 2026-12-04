@@ -279,6 +279,11 @@
     var note = $('aiNote');
     note.value = opts.aiNote || '';
     note.addEventListener('input', function () { opts.aiNote = note.value; saveOpts(); });
+
+    var regen = $('shootRegenerate');
+    if (regen) regen.addEventListener('click', function () {
+      if (window.ShootStudio && typeof window.ShootStudio.regenerate === 'function') window.ShootStudio.regenerate();
+    });
   }
 
   $('aiChange').addEventListener('click', function () { pickFile('ai'); });

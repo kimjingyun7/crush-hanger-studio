@@ -969,6 +969,7 @@
 
   window.ShootStudio = {
     STYLES: STYLES,
+    regenerate: function () { runOne(state.sel); },
     generateOne: generateOne,
     buildPrompt: buildPrompt,
     fileToFaceDataUrl: fileToFaceDataUrl,
