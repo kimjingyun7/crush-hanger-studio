@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/style.css?v=1.1.0">
+<link rel="stylesheet" href="css/style.css?v=1.2.0">
 </head>
 <body>
 <a class="skip" href="#main">본문으로</a>
@@ -41,6 +41,9 @@
   <button class="tab" role="tab" data-tab="cut" aria-selected="false" aria-controls="panel-cut" id="tab-cut">
     <span class="tab-ico">✂️</span> 실물 누끼
   </button>
+  <button class="tab" role="tab" data-tab="tool" aria-selected="false" aria-controls="panel-tool" id="tab-tool">
+    <span class="tab-ico">🎛️</span> 사진 보정
+  </button>
   <span class="tab-indicator" aria-hidden="true"></span>
 </nav>
 
@@ -50,7 +53,7 @@
   <section class="panel is-active" id="panel-ai" role="tabpanel" aria-labelledby="tab-ai">
     <div class="hero" id="aiHero">
       <h1>사진 한 장이면,<br>쇼핑몰 착샷 4종 세트.</h1>
-      <p>매장에서 찍은 옷 사진을 <b>원목 행거샷 · 스튜디오 코디컷 · 카페 야외컷 · 디테일 클로즈업</b>으로 만들어요. 옷의 색·패턴·지퍼·단추는 그대로 두고 배경과 모델만 바꿉니다.</p>
+      <p>매장에서 찍은 옷 사진을 <b>원목 행거샷 · 스튜디오 코디컷 · 카페 야외컷 · 디테일 클로즈업 · 원단 4컷</b>으로 만들어요. 옷의 색·패턴·지퍼·단추는 그대로 두고 배경과 모델만 바꿉니다.</p>
     </div>
 
     <div class="drop" id="aiDrop" tabindex="0" role="button" aria-label="옷 사진 올리기">
@@ -68,6 +71,7 @@
           <strong id="aiFileName">사진</strong>
           <span id="aiFileInfo"></span>
         </div>
+        <button class="text-btn" id="aiAdjust">자르기·보정</button>
         <button class="text-btn" id="aiChange">바꾸기</button>
       </div>
 
@@ -108,6 +112,23 @@
       <div class="opt">
         <div class="opt-head"><span>비율</span></div>
         <div class="chips" id="aiRatioChips" role="radiogroup" aria-label="사진 비율"></div>
+      </div>
+
+      <div class="opt">
+        <div class="opt-head"><span>컬러 바리에이션<em> 같은 디자인, 색만 바꿈</em></span></div>
+        <div class="chips wrap" id="aiColorChips" role="radiogroup" aria-label="의류 색상"></div>
+        <input class="ai-text" id="aiColorCustom" type="text" autocomplete="off" placeholder="직접 입력 (예: 라벤더, 카키)" aria-label="직접 색상 입력">
+      </div>
+
+      <div class="opt">
+        <div class="opt-head"><span>배경</span></div>
+        <div class="chips wrap" id="aiBgChips" role="radiogroup" aria-label="배경 변경"></div>
+      </div>
+
+      <div class="opt">
+        <div class="opt-head"><span>아쉬운 부분 콕 수정</span></div>
+        <textarea class="note-input" id="aiNote" rows="2" placeholder="예: 소매 조금 더 자연스럽게 / 배경 더 밝게 / 바지 핏 살짝 와이드하게" aria-label="재생성 지시"></textarea>
+        <p class="fine">여기에 쓴 내용을 반영해서 다시 만들어요. 비워 두면 원래 규칙대로 만들어요.</p>
       </div>
 
       <button class="btn primary big" id="shootGenerate">
@@ -160,6 +181,7 @@
           <strong id="cutFileName">사진</strong>
           <span id="cutFileInfo"></span>
         </div>
+        <button class="text-btn" id="cutAdjust">자르기·보정</button>
         <button class="text-btn" id="cutChange">바꾸기</button>
       </div>
 
@@ -262,6 +284,118 @@
 
     <p class="fine foot-note">누끼와 합성은 모두 이 기기 안에서 처리돼요. 사진이 밖으로 나가지 않아요.</p>
   </section>
+
+  <!-- ══════════ 탭 3 · 사진 보정 ══════════ -->
+  <section class="panel" id="panel-tool" role="tabpanel" aria-labelledby="tab-tool" hidden>
+    <div class="hero" id="ptIntro">
+      <h1>자르고, 톤 맞추고,<br>가볍게 저장.</h1>
+      <p><b>옆 옷이 걸린 사진</b>은 잘라 내고, 여러 장의 색감을 한 번에 맞춰 <b>쇼핑몰 규격(1:1 · 3:4 · 4:5)</b>으로 저장해요. 사진은 이 기기 안에서만 처리됩니다.</p>
+    </div>
+
+    <div class="drop" id="ptDrop" tabindex="0" role="button" aria-label="보정할 사진 올리기">
+      <div class="drop-ico">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/></svg>
+      </div>
+      <strong>보정할 사진 올리기</strong>
+      <span>여러 장 한 번에 · JPG/WebP로 가볍게 저장</span>
+    </div>
+
+    <div class="work" id="ptWork" hidden>
+      <div class="pt-bar">
+        <div class="pt-list" id="ptList" hidden></div>
+        <div class="pt-bar-actions">
+          <button class="text-btn" id="ptAdd" type="button">+ 사진 추가</button>
+          <button class="text-btn" id="ptRemove" type="button">이 사진 빼기</button>
+        </div>
+      </div>
+
+      <div class="pt-meta">
+        <strong id="ptFileName">사진</strong>
+        <span id="ptFileInfo"></span>
+      </div>
+
+      <div class="pt-stage" id="ptStage">
+        <div class="pt-wrap" id="ptWrap">
+          <canvas id="ptCanvas" aria-label="자르기 미리보기"></canvas>
+          <div class="pt-crop" id="ptCrop">
+            <span class="pt-h nw" data-h="nw" aria-hidden="true"></span>
+            <span class="pt-h ne" data-h="ne" aria-hidden="true"></span>
+            <span class="pt-h sw" data-h="sw" aria-hidden="true"></span>
+            <span class="pt-h se" data-h="se" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+      <p class="fine">박스 가운데를 끌면 옮겨지고, 모서리를 끌면 크기가 바뀌어요. 잘라도 원본 사진은 기기에 그대로 남아요.</p>
+
+      <div class="opt">
+        <div class="opt-head"><span>쇼핑몰 규격</span></div>
+        <div class="chips wrap" id="ptRatioChips" role="radiogroup" aria-label="자르기 비율"></div>
+      </div>
+
+      <div class="action-row two">
+        <button class="btn small ghost" id="ptResetBox" type="button">박스 초기화</button>
+        <button class="btn small primary" id="ptApplyCrop" type="button">이 영역으로 자르기</button>
+      </div>
+
+      <div class="opt">
+        <div class="opt-head"><span>색감 프리셋</span></div>
+        <div class="chips wrap" id="ptPresetChips" role="radiogroup" aria-label="색감 프리셋"></div>
+      </div>
+
+      <details class="advanced" open>
+        <summary>세부 색감 조정 <span class="chev" aria-hidden="true">⌄</span></summary>
+        <div class="sliders">
+          <label class="slider-row">
+            <span>밝기</span>
+            <input type="range" id="ptBright" min="-50" max="50" value="0" step="1">
+            <output id="ptBrightOut">0</output>
+          </label>
+          <label class="slider-row">
+            <span>대비</span>
+            <input type="range" id="ptContrast" min="-50" max="50" value="0" step="1">
+            <output id="ptContrastOut">0</output>
+          </label>
+          <label class="slider-row">
+            <span>채도</span>
+            <input type="range" id="ptSat" min="-50" max="50" value="0" step="1">
+            <output id="ptSatOut">0</output>
+          </label>
+          <label class="slider-row">
+            <span>색온도</span>
+            <input type="range" id="ptTemp" min="-50" max="50" value="0" step="1">
+            <output id="ptTempOut">0</output>
+          </label>
+        </div>
+        <div class="adv-actions">
+          <button class="btn small ghost" id="ptResetTone" type="button">색감 초기화</button>
+          <button class="btn small ghost" id="ptUndo" type="button">이 사진 원본으로</button>
+        </div>
+      </details>
+
+      <div class="opt">
+        <div class="opt-head"><span>저장 화질 (용량 압축)</span></div>
+        <select id="ptQuality" class="select" aria-label="저장 화질"></select>
+      </div>
+
+      <div class="action-row">
+        <button class="btn ghost" id="ptSaveAll" type="button">전체 저장</button>
+        <button class="btn" id="ptShare" type="button">공유</button>
+        <button class="btn primary" id="ptSave" type="button">저장</button>
+      </div>
+
+      <div class="opt">
+        <div class="opt-head"><span>다른 탭으로 보내기</span></div>
+        <div class="action-row two">
+          <button class="btn ghost" id="ptSendCut" type="button">실물 누끼로</button>
+          <button class="btn ghost" id="ptSendAi" type="button">AI 착샷으로</button>
+        </div>
+      </div>
+      <p class="fine">여러 장을 올리면 같은 색감으로 한 번에 저장돼요. 보정은 서버 전송 없이 이 기기에서만 처리됩니다.</p>
+    </div>
+
+    <p class="fine foot-note">잘라 낸 사진을 그대로 누끼·AI 착샷으로 넘길 수 있어요.</p>
+    <input id="ptFile" type="file" accept="image/*" multiple hidden>
+  </section>
 </main>
 
 <!-- ══════════ 비교 모달 ══════════ -->
@@ -353,7 +487,7 @@
 
     <div class="set-block">
       <h3>앱 정보</h3>
-      <p class="fine">CRUSH 행거 스튜디오 · 버전 1.1.0<br>아이폰은 사파리 공유 → <b>홈 화면에 추가</b>, 안드로이드는 크롬 메뉴 → <b>앱 설치</b>로 홈 화면에 놓고 쓰세요.</p>
+      <p class="fine">CRUSH 행거 스튜디오 · 버전 1.2.0<br>아이폰은 사파리 공유 → <b>홈 화면에 추가</b>, 안드로이드는 크롬 메뉴 → <b>앱 설치</b>로 홈 화면에 놓고 쓰세요.</p>
       <button class="text-btn" id="clearCacheBtn">캐시 비우고 새로고침</button>
     </div>
   </div>
@@ -363,11 +497,12 @@
 
 <input id="filePicker" type="file" accept="image/*" hidden>
 
-<script src="js/hanger.js?v=1.1.0"></script>
-<script src="js/cutout.js?v=1.1.0"></script>
-<script src="js/gemini.js?v=1.1.0"></script>
-<script src="js/editor.js?v=1.1.0"></script>
-<script src="js/app.js?v=1.1.0"></script>
-<script src="js/shoot.js?v=1.1.0"></script>
+<script src="js/hanger.js?v=1.2.0"></script>
+<script src="js/cutout.js?v=1.2.0"></script>
+<script src="js/gemini.js?v=1.2.0"></script>
+<script src="js/editor.js?v=1.2.0"></script>
+<script src="js/phototools.js?v=1.2.0"></script>
+<script src="js/app.js?v=1.2.0"></script>
+<script src="js/shoot.js?v=1.2.0"></script>
 </body>
 </html>

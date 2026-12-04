@@ -1,6 +1,6 @@
 /* CRUSH 행거 스튜디오 — 오프라인 캐시 (앱 껍데기만) */
-var V = '?v=1.1.0';
-var CACHE = 'crush-hanger-studio-v3';
+var V = '?v=1.2.0';
+var CACHE = 'crush-hanger-studio-v4';
 var ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ var ASSETS = [
   './js/cutout.js' + V,
   './js/gemini.js' + V,
   './js/editor.js' + V,
+  './js/phototools.js' + V,
   './js/app.js' + V,
   './js/shoot.js' + V,
   './manifest.json',

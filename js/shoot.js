@@ -35,9 +35,31 @@
     {
       k: 'detail', emoji: '🔍', label: '디테일 클로즈업', short: '디테일',
       desc: '목~허벅지 반신, 원단·지퍼 강조', usesModel: false, ratio: '3:4'
+    },
+    {
+      k: 'fabric', emoji: '🧵', label: '원단·디테일 4컷', short: '원단',
+      desc: '원단 질감·스티치·단추·마감 2×2', usesModel: false, ratio: '1:1'
     }
   ];
   var BATCH_ORDER = ['hanger', 'studio', 'cafe', 'detail'];
+
+  var COLORS = {
+    black: 'black (#111111)',
+    ivory: 'ivory off-white (#F2EBDD)',
+    beige: 'light beige (#D8C3A5)',
+    sky: 'sky blue (#A9C8E8)',
+    gray: 'medium grey (#9A9A9A)',
+    charcoal: 'charcoal grey (#3D3D3D)',
+    brown: 'chocolate brown (#6B4A33)',
+    burgundy: 'burgundy (#6D2436)'
+  };
+
+  var BACKDROPS = {
+    white: 'a clean seamless pure-white cyclorama studio backdrop with soft even light and no props',
+    cafe: 'a warm sunlit cafe terrace in the afternoon with softly blurred plants, windows and street behind',
+    street: 'a clean modern Seoul street with softly blurred storefronts and natural daylight',
+    wood: 'a minimal showroom with light oak wood wall panels, warm grey floor and soft window light'
+  };
 
   var TONES = {
     white: 'pure white (#FFFFFF)',
@@ -179,6 +201,38 @@
     '- Only the setting, pose and framing may change.'
   ].join('\n');
 
+  // 색상 변경을 요청했을 때는 '색은 그대로' 규칙 대신 디자인·재질 유지 규칙을 쓴다
+  function keepBlock(colorEn) {
+    if (!colorEn) return KEEP;
+    return [
+      'KEEP THE GARMENT DESIGN, SILHOUETTE AND MATERIAL EXACTLY',
+      '- Same fabric texture and sheen, same knit / quilting / print pattern and its alignment (recolor the pattern with the new colour, do not delete it).',
+      '- Every button, zipper and pull, drawstring and cord stopper, ribbon tie, pocket, seam, trim, label and proportion stays identical.',
+      '- Same sleeve length, hem shape and silhouette. Do not redesign, restyle, shorten, lengthen, slim or widen anything.',
+      '- Only the colour, setting, pose and framing may change.'
+    ].join('\n');
+  }
+
+  function colorName(opts) {
+    var o = opts || {};
+    if (!o.color || o.color === 'auto') return '';
+    if (o.color === 'custom') return String(o.colorCustom || '').trim();
+    return COLORS[o.color] || '';
+  }
+
+  function backdropDesc(opts) {
+    var o = opts || {};
+    if (!o.bg || o.bg === 'auto') return '';
+    return BACKDROPS[o.bg] || '';
+  }
+
+  function noteBlock(opts) {
+    var o = opts || {};
+    var n = String(o.note || '').trim();
+    if (!n) return '';
+    return ['', 'SHOP OWNER NOTE — apply this while still following every rule above', '- ' + n].join('\n');
+  }
+
   var CLEAN = [
     'OUTPUT RULES',
     '- One single photograph. No collage, no split image, no side-by-side panels, no border, no grid.',
@@ -206,8 +260,45 @@
   function buildPrompt(style, opts) {
     var o = opts || {};
     var hasFace = !!o.hasFace;
+    var color = colorName(o);
+    var bg = backdropDesc(o);
     var lines = ['You are a Korean women\'s fashion e-commerce photographer and retoucher.'];
-    var worn = style !== 'hanger';
+    var worn = style !== 'hanger' && style !== 'fabric';
+
+    if (color) {
+      lines.push(
+        '',
+        'COLOURWAY CHANGE — the shop owner sells this same design in another colour.',
+        '- Reproduce the garment in ' + color + ', applied evenly to every visible part: body, sleeves, ribbing, collar, hood, lining, drawstrings and stitching thread where they match the body.',
+        '- The colour must look like real dyed fabric under the scene\'s light — not a flat paint fill, and never a colour cast over the background or the model.'
+      );
+    }
+
+    if (style === 'fabric') {
+      lines.push(
+        '',
+        'TASK',
+        'Create ONE square image that is a clean 2x2 grid of four macro close-up photographs of the exact garment in the uploaded photo — a fabric-and-detail sheet for a product page.',
+        '- Panel 1 (top-left): extreme close-up of the fabric weave / knit / quilting texture, raking side light showing the surface and thickness.',
+        '- Panel 2 (top-right): stitching and seam finishing, tidy topstitch lines and edge quality, taken at an angle.',
+        '- Panel 3 (bottom-left): the garment\'s hardware or focal detail — button, zipper and pull, drawstring and cord stopper, ribbon or buckle — sharp macro.',
+        '- Panel 4 (bottom-right): hem / cuff / neckline finishing and any woven label, soft daylight.',
+        '- All four panels show the same garment and the same colour, on a consistent warm off-white surface (#FAF8F4) with matched lighting.',
+        '- Thin clean white gutters (about 8px) between the four panels, equal panel sizes, no outer border.',
+        '',
+        'REMOVE',
+        '- People, hands, mannequins and other garments. No numbers, no captions, no watermark.',
+        '',
+        keepBlock(color),
+        '',
+        'OUTPUT',
+        '- One square 1:1 image with the 2x2 grid filling the frame.',
+        '- Real photographs, not illustrations. Sharp macro focus, accurate colour, no text.',
+        noteBlock(o)
+      );
+      return lines.join('\n');
+    }
+
     if (worn) {
       lines.push('Create ONE single unified ' + (style === 'detail' ? '3:4' : '3:4') + ' vertical photograph. It is NOT a collage, NOT a split image and NOT a side-by-side layout.');
       lines.push('');
@@ -223,17 +314,20 @@
         'Re-shoot the garment in the uploaded photo as a clean studio "hanger shot" a buyer can use in a line sheet.',
         '- The garment hangs straight down from one ' + hanger + ', seen from the exact front, centered, fully inside the frame with generous margins.',
         '- The hanger\'s metal hook is visible above the neckline; the hanger shoulders are hidden behind the garment.',
-        '- Background: flat seamless ' + tone + ' studio backdrop, no gradient banding, no props, no floor line.',
+        bg
+          ? '- Background: ' + bg + ', kept softly out of focus so the garment stays the hero.'
+          : '- Background: flat seamless ' + tone + ' studio backdrop, no gradient banding, no props, no floor line.',
         '- Lighting: soft and even from the upper left, with a faint soft contact shadow behind the garment and no blown highlights.',
         '',
         'REMOVE',
         '- People, hands, mannequins, other garments, racks, furniture, background clutter.',
         '',
-        KEEP,
+        keepBlock(color),
         '',
         'OUTPUT',
         '- One ' + (o.ratio === '1:1' ? 'square 1:1' : 'vertical 4:5') + ' product photo, the garment filling about 70% of the frame width.',
-        CLEAN
+        CLEAN,
+        noteBlock(o)
       );
       return lines.join('\n');
     }
@@ -245,22 +339,23 @@
         'A close-up worn detail shot of the exact garment in the photo, framed from the neck down to mid-thigh. The face is mostly or fully out of the frame — do not invent a face close-up.',
         '- The garment is worn by a woman with a natural figure, showing how it really drapes.',
         '- Emphasize fabric texture and the distinctive details: quilting lines, knit structure, zipper, buttons, drawstrings and cord stoppers, ribbon ties, pockets, stitching and finish.',
-        '- Soft bright studio light from the side, warm off-white background, shallow depth of field.',
+        '- Soft bright studio light from the side, ' + (bg || 'warm off-white background') + ', shallow depth of field.',
         '- POSTURE: ' + POSE + '. Shoulders relaxed, body upright, no leaning.',
         '',
         'REMOVE',
         '- Other garments, racks, cluttered store background, price tags with readable text.',
         '',
-        KEEP,
+        keepBlock(color),
         '',
-        CLEAN
+        CLEAN,
+        noteBlock(o)
       );
       return lines.join('\n');
     }
 
-    var scene = style === 'cafe'
+    var scene = bg || (style === 'cafe'
       ? 'a sunlit Seoul cafe terrace in the afternoon, warm natural daylight, softly blurred cafe facade, plants and street behind her, editorial lifestyle mood'
-      : 'a bright minimalist Seoul daylight studio, seamless warm off-white wall, soft diffused window light from the side, subtle floor shadow, shallow depth of field';
+      : 'a bright minimalist Seoul daylight studio, seamless warm off-white wall, soft diffused window light from the side, subtle floor shadow, shallow depth of field');
 
     lines.push(
       '',
@@ -274,9 +369,10 @@
       'REMOVE',
       '- Other people, other garments, hangers, racks, cluttered backgrounds, readable brand text.',
       '',
-      KEEP,
+      keepBlock(color),
       '',
-      CLEAN
+      CLEAN,
+      noteBlock(o)
     );
     return lines.join('\n');
   }
@@ -376,13 +472,16 @@
     var useFace = !!opts.faceImg && st.usesModel;
     var refCanvas = useFace ? composeFaceGarment(opts.faceImg, opts.garmentImg) : downscaleCanvas(opts.garmentImg, 1536);
 
-    var ratio = st.k === 'hanger' ? (opts.ratio === '1:1' ? '1:1' : '4:5') : '3:4';
+    var ratio = st.k === 'hanger' ? (opts.ratio === '1:1' ? '1:1' : '4:5') : (st.k === 'fabric' ? '1:1' : '3:4');
     var body = {
       contents: [{
         role: 'user',
         parts: [
           { inlineData: { mimeType: 'image/jpeg', data: canvasBase64(refCanvas) } },
-          { text: buildPrompt(st.k, { tone: opts.tone, hanger: opts.hanger, ratio: opts.ratio, hasFace: useFace }) }
+          { text: buildPrompt(st.k, {
+            tone: opts.tone, hanger: opts.hanger, ratio: opts.ratio, hasFace: useFace,
+            color: opts.color, colorCustom: opts.colorCustom, bg: opts.bg, note: opts.note
+          }) }
         ]
       }],
       generationConfig: {
@@ -588,7 +687,9 @@
       if (!st.usesModel) {
         hint.textContent = k === 'hanger'
           ? '상품 사진만 사용해요. 등록한 얼굴은 쓰지 않습니다.'
-          : '목부터 허벅지까지 반신 컷이라 얼굴은 거의 나오지 않아요. 상품 사진만 사용합니다.';
+          : (k === 'fabric'
+            ? '원단 질감·스티치·단추·마감을 2×2 네 칸으로 담아요. 얼굴은 쓰지 않습니다.'
+            : '목부터 허벅지까지 반신 컷이라 얼굴은 거의 나오지 않아요. 상품 사진만 사용합니다.');
       } else if (getFace()) {
         hint.textContent = '등록한 고정 모델 얼굴로 만들어요.';
       } else {
@@ -718,6 +819,10 @@
         tone: opts.aiTone,
         hanger: opts.aiHanger,
         ratio: opts.aiRatio,
+        color: opts.aiColor,
+        colorCustom: opts.aiColorCustom,
+        bg: opts.aiBg,
+        note: opts.aiNote,
         onStatus: function (m) { $('aiStatusText').textContent = m; }
       });
       state.results = [out].concat(state.results.filter(function (r) { return r.style !== styleKey; }));
@@ -758,6 +863,10 @@
             tone: opts.aiTone,
             hanger: opts.aiHanger,
             ratio: opts.aiRatio,
+            color: opts.aiColor,
+            colorCustom: opts.aiColorCustom,
+            bg: opts.aiBg,
+            note: opts.aiNote,
             onStatus: function (m) { $('aiStatusText').textContent = m; }
           });
           state.results.push(out);

@@ -19,6 +19,7 @@
   function loadOpts() {
     var d = {
       aiTone: 'white', aiHanger: 'natural', aiRatio: '4:5',
+      aiColor: 'auto', aiColorCustom: '', aiBg: 'auto', aiNote: '',
       cutStyle: 'natural', cutStyleManual: false, cutLayer: 'hook', cutTone: 'cream', cutShadow: true, cutRatio: '4:5'
     };
     try {
@@ -95,8 +96,11 @@
     document.querySelector('.tabs').setAttribute('data-tab', tab);
     $('panel-ai').hidden = tab !== 'ai';
     $('panel-cut').hidden = tab !== 'cut';
+    $('panel-tool').hidden = tab !== 'tool';
     $('panel-ai').classList.toggle('is-active', tab === 'ai');
     $('panel-cut').classList.toggle('is-active', tab === 'cut');
+    $('panel-tool').classList.toggle('is-active', tab === 'tool');
+    if (tab === 'tool' && window.PhotoLab) window.PhotoLab.refresh();
     if (tab === 'cut' && state.cut.editor) {
       requestAnimationFrame(function () {
         state.cut.editor.resize();
@@ -198,6 +202,24 @@
     { k: '4:5', label: '4:5 세로' },
     { k: '1:1', label: '1:1 정사각' }
   ];
+  var COLOR_LIST = [
+    { k: 'auto', label: '원본색 유지', hex: 'linear-gradient(135deg,#fff 45%,#e9e2d6 46%,#e9e2d6 55%,#fff 56%)' },
+    { k: 'black', label: '블랙', hex: '#111111' },
+    { k: 'ivory', label: '아이보리', hex: '#F2EBDD' },
+    { k: 'beige', label: '베이지', hex: '#D8C3A5' },
+    { k: 'sky', label: '소라', hex: '#A9C8E8' },
+    { k: 'gray', label: '그레이', hex: '#9A9A9A' },
+    { k: 'charcoal', label: '차콜', hex: '#3D3D3D' },
+    { k: 'brown', label: '브라운', hex: '#6B4A33' },
+    { k: 'burgundy', label: '버건디', hex: '#6D2436' }
+  ];
+  var BG_LIST = [
+    { k: 'auto', label: '원본 유지' },
+    { k: 'white', label: '화이트 호리존' },
+    { k: 'cafe', label: '감성 카페 야외' },
+    { k: 'street', label: '도심 룩북 거리' },
+    { k: 'wood', label: '미니멀 우드 쇼룸' }
+  ];
 
   function buildChips(el, items, activeKey, onPick, withSwatch) {
     el.innerHTML = '';
@@ -237,9 +259,33 @@
     buildChips($('aiToneChips'), TONE_LIST, opts.aiTone, function (k) { opts.aiTone = k; saveOpts(); }, 'tone');
     buildChips($('aiHangerChips'), HANGER_LIST, opts.aiHanger, function (k) { opts.aiHanger = k; saveOpts(); });
     buildChips($('aiRatioChips'), RATIO_LIST, opts.aiRatio, function (k) { opts.aiRatio = k; saveOpts(); });
+    buildChips($('aiColorChips'), COLOR_LIST, opts.aiColor, function (k) {
+      opts.aiColor = k;
+      if (k !== 'custom') { opts.aiColorCustom = ''; $('aiColorCustom').value = ''; }
+      saveOpts();
+    }, 'tone');
+    buildChips($('aiBgChips'), BG_LIST, opts.aiBg, function (k) { opts.aiBg = k; saveOpts(); });
+
+    var custom = $('aiColorCustom');
+    custom.value = opts.aiColorCustom || '';
+    custom.addEventListener('input', function () {
+      var v = custom.value.trim();
+      opts.aiColorCustom = v;
+      opts.aiColor = v ? 'custom' : 'auto';
+      saveOpts();
+      Array.prototype.forEach.call($('aiColorChips').children, function (c) { c.classList.remove('is-active'); });
+    });
+
+    var note = $('aiNote');
+    note.value = opts.aiNote || '';
+    note.addEventListener('input', function () { opts.aiNote = note.value; saveOpts(); });
   }
 
   $('aiChange').addEventListener('click', function () { pickFile('ai'); });
+  $('aiAdjust').addEventListener('click', function () {
+    if (!state.ai.url || !window.PhotoLab) return;
+    window.PhotoLab.open(state.ai.url, state.ai.file && state.ai.file.name);
+  });
   $('aiDrop').addEventListener('click', function () { pickFile('ai'); });
   $('aiDrop').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickFile('ai'); }
@@ -483,6 +529,10 @@
   }
 
   $('cutChange').addEventListener('click', function () { pickFile('cut'); });
+  $('cutAdjust').addEventListener('click', function () {
+    if (!state.cut.url || !window.PhotoLab) return;
+    window.PhotoLab.open(state.cut.url, state.cut.file && state.cut.file.name);
+  });
   $('cutDrop').addEventListener('click', function () { pickFile('cut'); });
   $('cutDrop').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickFile('cut'); }
@@ -728,7 +778,8 @@
   // 매니페스트 바로가기(?tab=cut)로 바로 열기
   try {
     var q = new URLSearchParams(location.search);
-    if (q.get('tab') === 'cut') setTab('cut');
+    var t = q.get('tab');
+    if (t === 'cut' || t === 'tool') setTab(t);
   } catch (e) {}
 
   initAiChips();
@@ -738,5 +789,11 @@
   window.__CRUSH_HANGER__ = state; // 검증용
   window.__openCrushCompare = openCompare;
   window.__openCrushSettings = openSettings;
+  window.__crushSetTab = setTab;
+  window.__crushUsePhoto = function (target, file) {
+    var t = target === 'cut' ? 'cut' : 'ai';
+    setTab(t);
+    handleFile(file, t);
+  };
   void state.tab;
 })();

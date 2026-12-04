@@ -8,11 +8,18 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#f7f3ec",
   "theme_color": "#f7f3ec",
-  "categories": ["photo", "business", "productivity"],
+  "categories": [
+    "photo",
+    "business",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -45,7 +52,23 @@
       "name": "실물 누끼로 만들기",
       "short_name": "누끼",
       "url": "./?tab=cut",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "사진 자르기·보정",
+      "short_name": "보정",
+      "url": "./?tab=tool",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
