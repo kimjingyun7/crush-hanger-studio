@@ -113,13 +113,13 @@
   }
 
   function dispSize() {
-    var stage = $('ptStage');
+    var host = $('ptWork');
     var it = item();
-    if (!stage || !it) return { w: 1, h: 1 };
+    if (!host || !it) return { w: 1, h: 1 };
     var bs = baseSize();
-    var pad = 20; // .pt-stage 좌우 padding
-    var W = Math.floor((stage.clientWidth || 0) - pad);
-    if (W < 80) W = 320;
+    var pad = 32; // .pt-stage 좌우 padding
+    var W = Math.floor((host.clientWidth || 0) - pad);
+    if (W < 80) W = 300;
     var H = W / bs.ar;
     var maxH = Math.min(window.innerHeight * 0.54, 560);
     if (H > maxH) { H = maxH; W = H * bs.ar; }
